@@ -69,7 +69,7 @@ export default function ApiModal({ template, hasUnpublishedChanges, onPublish, o
   }
 
   const curl = schema && `curl -X POST '${schema.generate_url}' \\\n  -H 'Content-Type: application/json' \\\n  -d '${JSON.stringify(schema.examples.post, null, 2).replace(/'/g, "'\\''")}'`
-  const publishedLayout = schema && { elements: schema.fields.map((f) => ({ id: f.key, key: f.key, mode: 'variable', type: f.element_type, data_type: f.data_type, required: f.required, columns: f.columns, max_rows: f.max_rows, default: f.default })) }
+  const publishedLayout = schema && { elements: schema.fields.map((f) => ({ id: f.key, key: f.key, mode: 'variable', type: f.element_type, data_type: f.data_type, required: f.required, columns: f.columns, max_rows: f.max_rows, default: f.default, validate_as: f.validate_as })) }
 
   return (
     <Modal title="API" size="lg" onClose={onClose}>
@@ -110,6 +110,7 @@ export default function ApiModal({ template, hasUnpublishedChanges, onPublish, o
                         {f.columns && `rows of {${f.columns.map((c) => c.key).join(', ')}}, max ${f.max_rows}`}
                         {f.data_type === 'image' && 'base64 data URI'}
                         {f.data_type === 'date' && 'YYYY-MM-DD or DD-MM-YYYY'}
+                        {f.hint}
                         {f.default != null && `default: ${f.default}`}
                       </td>
                     </tr>

@@ -1,5 +1,5 @@
 import { Plus, Trash2, X } from 'lucide-react'
-import { variableFields } from '../../lib/elements'
+import { VALIDATORS, variableFields } from '../../lib/elements'
 
 /** Drop empty values so the backend uses defaults / samples for them. */
 export function cleanData(values) {
@@ -37,7 +37,10 @@ export default function DataForm({ layout, values, onChange, emptyHint = 'sample
               <span className="text-slate-400">{typeLabel(f)}</span>
               {f.required && <span className="text-red-500">*</span>}
             </label>
-            <FieldInput f={f} value={values[f.key]} onChange={(v) => set(f.key, v)} placeholder={f.default != null && f.default !== '' ? `default: ${f.default}` : emptyHint} />
+            <FieldInput f={f} value={values[f.key]} onChange={(v) => set(f.key, v)} placeholder={f.default != null && f.default !== '' ? `default: ${f.default}` : VALIDATORS[f.validate_as]?.sample ? `e.g. ${VALIDATORS[f.validate_as].sample}` : emptyHint} />
+            {err.length === 0 && VALIDATORS[f.validate_as]?.regex && values[f.key] && !VALIDATORS[f.validate_as].regex.test(String(values[f.key]).trim()) && (
+              <p className="mt-1 text-[11px] text-amber-700">Expected format: {VALIDATORS[f.validate_as].label}</p>
+            )}
             {err.length > 0 && <p className="mt-1 text-[11px] text-red-600">{err.join(' ')}</p>}
           </div>
         )

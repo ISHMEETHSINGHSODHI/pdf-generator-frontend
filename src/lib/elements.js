@@ -25,6 +25,12 @@ export function pageDimensions(page) {
 }
 
 export const RESERVED_KEYS = ['format', 'dpi', 'file_name', 'data', 'inline']
+// Value checks for text fields; mirror VALIDATORS in rendering/layout.py
+export const VALIDATORS = {
+  none: { label: 'No check' },
+  epic: { label: 'EPIC number (letters + digits)', sample: 'PBA2405355', regex: /^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{4,20}$/ },
+}
+
 export const DATA_TYPES = [
   { value: 'string', label: 'Text' },
   { value: 'number', label: 'Number' },
@@ -111,6 +117,7 @@ export function createElement(type, page, elements, font) {
         mode: 'variable',
         key: uniqueKey('field', elements),
         data_type: 'string',
+        validate_as: 'none',
         required: false,
         max_length: 500,
         default: null,

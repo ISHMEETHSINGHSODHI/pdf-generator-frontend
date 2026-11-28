@@ -4,7 +4,7 @@ import {
   AlignVerticalJustifyStart, AlignVerticalJustifyCenter, AlignVerticalJustifyEnd, Variable,
 } from 'lucide-react'
 import { ColorField, Field, NumField, SelectField, Segmented, TextField, Toggle, ToggleButtons } from './fields'
-import { DATA_TYPES, RESERVED_KEYS, slugKey, uniqueKey } from '../../lib/elements'
+import { DATA_TYPES, RESERVED_KEYS, VALIDATORS, slugKey, uniqueKey } from '../../lib/elements'
 
 const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP', 'AED', 'JPY']
 const DATE_PATTERNS = [
@@ -175,8 +175,16 @@ function VariableFieldEditor({ el, elements, set }) {
       />
       {el.type === 'text' && (
         <>
-          <SelectField label="Data type" value={el.data_type} onChange={(v) => set({ data_type: v, format: v === 'currency' ? { currency: 'INR' } : {} })} options={DATA_TYPES} />
+          <SelectField label="Data type" value={el.data_type} onChange={(v) => set({ data_type: v, format: v === 'currency' ? { currency: 'INR' } : {}, ...(v !== 'string' ? { validate_as: 'none' } : {}) })} options={DATA_TYPES} />
           <FormatEditor dataType={el.data_type} format={el.format || {}} onChange={(f) => set({ format: f })} />
+          {el.data_type === 'string' && (
+            <SelectField
+              label="Format check"
+              value={el.validate_as || 'none'}
+              onChange={(v) => set({ validate_as: v, ...(v === 'epic' ? { max_length: Math.max(el.max_length || 0, 10) } : {}) })}
+              options={Object.entries(VALIDATORS).map(([value, v]) => ({ value, label: v.label }))}
+            />
+          )}
           <div className="grid grid-cols-2 gap-2">
             <TextField label="Default value" value={el.default ?? ''} placeholder="none" onChange={(v) => set({ default: v === '' ? null : v }, `def-${el.id}`)} />
             {el.data_type === 'string' && <NumField label="Max length" value={el.max_length} min={1} max={5000} step={1} onChange={(v) => set({ max_length: v }, `ml-${el.id}`)} />}
