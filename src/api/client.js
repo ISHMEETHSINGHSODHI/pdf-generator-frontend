@@ -21,6 +21,10 @@ api.interceptors.response.use((response) => {
 export function parseError(err) {
   if (err?.misconfigured) return { message: err.message, fieldErrors: {} }
   const data = err?.response?.data
+  // A 404 that isn't from our API (no "detail") means the API base URL is wrong.
+  if (err?.response?.status === 404 && !(data && typeof data === 'object' && 'detail' in data)) {
+    return { message: MISCONFIGURED.replace('returned a web page instead of data', 'was not found'), fieldErrors: {} }
+  }
   if (data instanceof Blob) {
     return { message: 'Request failed.', fieldErrors: {} }
   }
