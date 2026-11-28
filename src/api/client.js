@@ -1,11 +1,25 @@
 import axios from 'axios'
 
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE || '/api/v1',
+const API_BASE = import.meta.env.VITE_API_BASE || '/api/v1'
+const api = axios.create({ baseURL: API_BASE })
+
+// If the API base is wrong (e.g. VITE_API_BASE not set on Vercel), requests hit
+// the frontend host and get index.html back. Fail loudly instead of crashing later.
+const MISCONFIGURED = `The API at "${API_BASE}" returned a web page instead of data. ` +
+  'Set VITE_API_BASE to the backend URL (e.g. https://your-service.onrender.com/api/v1) and redeploy the frontend.'
+api.interceptors.response.use((response) => {
+  const type = String(response.headers['content-type'] || '')
+  if (type.includes('text/html')) {
+    const err = new Error(MISCONFIGURED)
+    err.misconfigured = true
+    return Promise.reject(err)
+  }
+  return response
 })
 
 /** Turn an axios error into { message, fieldErrors } for display. */
 export function parseError(err) {
+  if (err?.misconfigured) return { message: err.message, fieldErrors: {} }
   const data = err?.response?.data
   if (data instanceof Blob) {
     return { message: 'Request failed.', fieldErrors: {} }

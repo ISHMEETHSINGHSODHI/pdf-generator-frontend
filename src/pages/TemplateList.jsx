@@ -23,7 +23,9 @@ export default function TemplateList() {
   const load = useCallback(async () => {
     try {
       const data = await Api.listTemplates({ search: search || undefined, status: status || undefined })
-      setTemplates(data.results ?? data)
+      const list = data?.results ?? data
+      if (!Array.isArray(list)) throw new Error('Unexpected response from the API.')
+      setTemplates(list)
       setError(null)
     } catch (e) {
       setError(parseError(e).message)

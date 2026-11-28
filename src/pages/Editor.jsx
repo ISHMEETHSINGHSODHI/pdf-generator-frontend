@@ -77,7 +77,7 @@ export default function Editor() {
         history.reset(t.layout)
         setSaved(JSON.stringify({ meta: metaOf(t), layout: t.layout }))
         if (f) setFonts(f.fonts)
-        setAssets(a.results ?? a)
+        setAssets(Array.isArray(a?.results ?? a) ? (a?.results ?? a) : [])
       })
       .catch((e) => alive && setLoadError(parseError(e).message))
     return () => { alive = false }
